@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
-import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 object AppState {
     val directCanvasProvider by lazy { DirectCanvasProvider(GlobalYouTube.client) }
@@ -62,10 +62,10 @@ object AppState {
         }
 
     init {
-        // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
+        // Every 15 minutes offers new releases quickly while staying far below GitHub's unauthenticated rate limit (60/h).
         scope.launch {
             while (true) {
-                delay(1.hours)
+                delay(15.minutes)
                 if (Settings.shared.checkForUpdates) checkForUpdates(notify = true)
             }
         }

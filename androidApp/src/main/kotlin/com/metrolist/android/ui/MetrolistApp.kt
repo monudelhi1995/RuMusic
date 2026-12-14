@@ -400,8 +400,8 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import coil3.compose.AsyncImage as CoilAsyncImage
 import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
@@ -663,9 +663,9 @@ fun MetrolistApp(
                     AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
                 }
             }
-            // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
+            // Every 15 minutes offers new releases quickly while staying far below GitHub's unauthenticated rate limit (60/h).
             while (true) {
-                delay(1.hours)
+                delay(15.minutes)
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
                     if (!(Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context))) {

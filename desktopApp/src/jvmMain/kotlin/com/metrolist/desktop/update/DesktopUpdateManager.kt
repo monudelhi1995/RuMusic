@@ -325,7 +325,7 @@ internal suspend fun copyVerifiedUpdate(
 internal fun desktopUpdateCheckIsDue(
     lastAttempt: Long,
     now: Long,
-): Boolean = lastAttempt !in 1..now || now - lastAttempt >= 60 * 60 * 1_000L
+): Boolean = lastAttempt !in 1..now || now - lastAttempt >= 15 * 60 * 1_000L
 
 private fun desktopArchitecture(): String =
     when (System.getProperty("os.arch").lowercase()) {
