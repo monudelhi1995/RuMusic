@@ -668,6 +668,15 @@ fun MetrolistApp(
                 delay(1.hours)
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
+                    if (!(Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context))) {
+                        // A release published while the app is open is offered once, like at startup.
+                        if (Settings.shared.updatePromptVersion != release.updateKey) {
+                            Settings.shared.updatePromptVersion = release.updateKey
+                            Settings.shared.launchesSinceUpdatePrompt = 0
+                            updatePrompt = release
+                        }
+                        return@let
+                    }
                     updateScope.launch {
                         AppUpdateManager.autoInstall(
                             context,

@@ -270,7 +270,8 @@ android {
         applicationId = "com.rumusic.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 156
+        // Every release bumps appVersion, so the installed build can always be upgraded in place.
+        versionCode = appVersion.substringBefore('-').substringBefore('+').split('.').map(String::toInt).let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -288,10 +289,9 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The free build ships without Sentry, the in-app updater or install permissions.
+        // The free build ships without Sentry; it keeps the in-app updater for RuMusic GitHub releases.
         create("foss") {
             dimension = "store"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 

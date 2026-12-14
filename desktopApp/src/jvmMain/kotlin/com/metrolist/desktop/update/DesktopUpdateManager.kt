@@ -15,8 +15,6 @@ import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.update.checkNightly
 import com.metrolist.shared.update.followsNightlyUpdates
 import com.metrolist.shared.utils.OsUtil
-import com.sun.jna.platform.win32.Advapi32Util
-import com.sun.jna.platform.win32.WinReg
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -37,12 +35,12 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import kotlin.system.exitProcess
 
 object DesktopUpdateManager {
-    private const val API_BASE = "https://api.github.com/repos/MetrolistGroup/Metrolist"
+    private const val API_BASE = "https://api.github.com/repos/monudelhi1995/RuMusic"
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
-    private const val REGISTRY_PATH = "Software\\Metrolist\\Desktop"
-    private const val MAX_MANAGER_BYTES = 128L * 1024 * 1024
+    private const val MAX_MANAGER_BYTES = 512L * 1024 * 1024
 
     private val client = sharedOkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
@@ -88,11 +86,11 @@ object DesktopUpdateManager {
     suspend fun cachedReleases(): List<GitHubDesktopRelease> =
         withContext(Dispatchers.IO) {
             runCatching {
-                if (Settings.shared.updateCacheSource != "desktop-github-releases-metrolist-v1") {
+                if (Settings.shared.updateCacheSource != "desktop-github-releases-rumusic-v1") {
                     Settings.shared.cachedUpdateReleasesJson = ""
                     Settings.shared.lastUpdateCheckTimestamp = 0L
                     Settings.shared.lastUpdateCheckAttemptTimestamp = 0L
-                    Settings.shared.updateCacheSource = "desktop-github-releases-metrolist-v1"
+                    Settings.shared.updateCacheSource = "desktop-github-releases-rumusic-v1"
                 }
                 parseReleases(Settings.shared.cachedUpdateReleasesJson)
             }.getOrDefault(emptyList())
@@ -144,45 +142,32 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             mutableDownloadProgress.value = null
             runCatching {
-                val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
+                checkNotNull(installationRoot()) { "RuMusic installation was not found" }
                 val release = getRelease("$API_BASE/releases/tags/v$version")
                 val errorMsg = getString(Res.string.update_not_published_stable)
                 check(release.tagName == "v$version" && release.canInstall(registeredInstallation = true)) { errorMsg }
-                val expectedName = "metrolist-installer-windows-x64-$version.exe"
-                val asset =
-                    checkNotNull(release.installer) {
-                        "Release v$version does not contain $expectedName"
-                    }
-                check(asset.state == "uploaded") { "The update manager is not ready" }
-                check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
+                val asset = checkNotNull(release.installer) { "Release v$version does not contain $INSTALLER_NAME" }
+                check(asset.state == "uploaded") { "The installer is not ready" }
+                check(asset.size in 1..MAX_MANAGER_BYTES) { "The installer has an invalid size" }
                 val expectedDigest = parseGitHubSHA256(asset.digest)
 
-                val managerDirectory = root.resolve("manager")
-                Files.createDirectories(managerDirectory)
-                val partial = managerDirectory.resolve("MetrolistManager.new.exe")
-                val destination = managerDirectory.resolve("MetrolistManager.exe")
+                val tempDirectory = Path.of(System.getProperty("java.io.tmpdir"))
+                val partial = tempDirectory.resolve("RuMusic-Setup-$version.part")
+                val destination = tempDirectory.resolve("RuMusic-Setup-$version.exe")
                 Files.deleteIfExists(partial)
                 try {
                     download(asset, partial, expectedDigest)
-                    Files.move(
-                        partial,
-                        destination,
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
+                    Files.move(partial, destination, StandardCopyOption.REPLACE_EXISTING)
                 } finally {
                     Files.deleteIfExists(partial)
                 }
 
                 currentCoroutineContext().ensureActive()
                 withContext(NonCancellable) {
-                    ProcessBuilder(
-                        destination.toString(),
-                        "update",
-                        "--pid",
-                        ProcessHandle.current().pid().toString(),
-                    ).directory(managerDirectory.toFile()).start()
+                    // The installer closes this app (CloseApplications=force) and relaunches it when done.
+                    ProcessBuilder(destination.toString(), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART").start()
                     onLaunched()
+                    exitProcess(0)
                 }
                 Unit
             }.onFailure { if (it is CancellationException) throw it }
@@ -236,51 +221,14 @@ object DesktopUpdateManager {
         }
     }
 
-    private fun installationRoot(): DesktopInstallation? =
+    /** The Inno Setup install folder when this process is its RuMusic.exe (dev runs and portable copies are excluded). */
+    private fun installationRoot(): Path? =
         runCatching {
             if (!OsUtil.isWindows) return null
-            if (!Advapi32Util.registryKeyExists(WinReg.HKEY_CURRENT_USER, REGISTRY_PATH)) return null
-            val root =
-                Path.of(
-                    Advapi32Util.registryGetStringValue(
-                        WinReg.HKEY_CURRENT_USER,
-                        REGISTRY_PATH,
-                        "InstallLocation",
-                    ),
-                )
-            val registeredVersion =
-                Advapi32Util.registryGetStringValue(
-                    WinReg.HKEY_CURRENT_USER,
-                    REGISTRY_PATH,
-                    "Version",
-                )
-            val marker = json.decodeFromString<DesktopInstallMarker>(Files.readString(root.resolve("manager/install.json")))
-            check(marker.schema == 1 && marker.appId == "com.metrolist.desktop" && marker.version == registeredVersion) {
-                "Metrolist installation metadata is invalid"
-            }
-            check(Files.isRegularFile(root.resolve("app/Metrolist.exe"))) { "Metrolist installation is incomplete" }
-            check(
-                isRunningRegisteredDesktop(
-                    root,
-                    ProcessHandle
-                        .current()
-                        .info()
-                        .command()
-                        .orElse(null),
-                ),
-            ) {
-                "The running application is not the registered installation"
-            }
-            DesktopInstallation(root, registeredVersion)
+            val exe = Path.of(ProcessHandle.current().info().command().orElse(null) ?: return null)
+            exe.parent.takeIf { exe.fileName.toString().equals("RuMusic.exe", ignoreCase = true) && Files.isRegularFile(it.resolve("unins000.exe")) }
         }.getOrNull()
 }
-
-@Serializable
-private data class DesktopInstallMarker(
-    val schema: Int,
-    val appId: String,
-    val version: String,
-)
 
 @Serializable
 data class GitHubDesktopRelease(
@@ -310,10 +258,10 @@ data class GitHubDesktopRelease(
                     }
             }
     val installer: GitHubDesktopAsset?
-        get() = assets.singleOrNull { it.name == "metrolist-installer-windows-x64-$version.exe" }
+        get() = assets.singleOrNull { it.name == INSTALLER_NAME }
     val url: String get() =
         nightlyAsset?.takeIf { isNightly }?.downloadUrl
-            ?: "https://github.com/MetrolistGroup/Metrolist/releases/tag/$tagName"
+            ?: "https://github.com/monudelhi1995/RuMusic/releases/tag/$tagName"
 
     internal fun canInstall(registeredInstallation: Boolean): Boolean =
         registeredInstallation && !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
@@ -327,6 +275,8 @@ data class GitHubDesktopAsset(
     val digest: String? = null,
     @SerialName("browser_download_url") val downloadUrl: String,
 )
+
+private const val INSTALLER_NAME = "RuMusic-Setup.exe"
 
 internal fun parseGitHubSHA256(value: String?): ByteArray {
     val digest = value?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
@@ -344,16 +294,6 @@ internal fun isNewerDesktopVersion(
     val currentVersion = ReleaseVersion.parse(current) ?: return false
     return candidateVersion > currentVersion
 }
-
-private data class DesktopInstallation(
-    val root: Path,
-    val version: String,
-)
-
-internal fun isRunningRegisteredDesktop(
-    root: Path,
-    command: String?,
-): Boolean = command != null && runCatching { Files.isSameFile(root.resolve("app/Metrolist.exe"), Path.of(command)) }.getOrDefault(false)
 
 internal suspend fun copyVerifiedUpdate(
     input: InputStream,

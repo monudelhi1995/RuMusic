@@ -188,6 +188,9 @@ import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
+import com.metrolist.shared.generated.resources.updates_action
+import com.metrolist.shared.generated.resources.updates_available_message
+import com.metrolist.shared.generated.resources.updates_available_title
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -594,6 +597,29 @@ private fun DesktopWindowScope.AppContent(
                                 }
                             }
                         },
+                )
+            }
+            UiState.updatePrompt?.let { release ->
+                AlertDialog(
+                    onDismissRequest = { UiState.updatePrompt = null },
+                    title = { Text(stringResource(Res.string.updates_available_title, release.version)) },
+                    text = { Text(stringResource(Res.string.updates_available_message)) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                UiState.updatePrompt = null
+                                AppState.installUpdate()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.updates_action))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { UiState.updatePrompt = null }, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(Res.string.action_not_now))
+                        }
+                    },
                 )
             }
             PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {

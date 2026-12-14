@@ -5,9 +5,7 @@
 
 package com.metrolist.desktop.state.app
 
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -24,11 +22,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.could_not_download_update_manager
 import com.metrolist.shared.generated.resources.update_failed
-import com.metrolist.shared.generated.resources.updates_available_title
-import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
-import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.update.UPDATE_CHANNEL_NIGHTLY
 import com.metrolist.shared.update.UPDATE_CHANNEL_STABLE
 import com.metrolist.shared.utils.OsUtil
@@ -122,20 +117,8 @@ object AppState {
     private fun notifyUpdateAvailable() {
         val release = UiState.availableUpdate ?: return
         if (!Settings.shared.updateNotifications || Settings.shared.lastNotifiedUpdateVersion == release.updateKey) return
-        scope.launch {
-            Settings.shared.lastNotifiedUpdateVersion = release.updateKey
-            val result =
-                snackbarHostState.showSnackbar(
-                    message = getString(Res.string.updates_available_title, release.version),
-                    actionLabel = getString(Res.string.updates_title),
-                    withDismissAction = true,
-                    duration = SnackbarDuration.Long,
-                )
-            if (result == SnackbarResult.ActionPerformed) {
-                UiState.selectedSettingsPage = SettingsPageId.UPDATES
-                UiState.showSettings = true
-            }
-        }
+        Settings.shared.lastNotifiedUpdateVersion = release.updateKey
+        UiState.updatePrompt = release
     }
 
     @Volatile
