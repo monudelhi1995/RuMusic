@@ -1,301 +1,144 @@
-<div style="display: flex; gap: 1rem;">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
-  <div>
-      <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
-      <div style="display: flex; gap: 1rem;">
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/downloads/MetrolistGroup/Metrolist/total?style=for-the-badge&labelColor=0d1117" alt="Downloads" /></a>
-      </div>
-  </div>
-</div>
+# RuMusic
 
-<br>
+My personal YouTube Music player for **Android phone, Android Auto and Windows**. It plays in the background and on the lock screen, searches all of YouTube Music, and starts by voice ("Hey Google, play Kesariya on RuMusic").
 
-<div style="display: flex; gap: 0.5rem; align-items: center;">
-  <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
-  <a href="https://app.greptile.com/signup?ref=MTM4MzkwOjA5NzYwNWQ3LTcxMjEtNDFhZS04MzRkLTExOTNiNGYzYWRkYQ=="><img src="assets/greptile-powered.svg" alt="Reviews powered by Greptile" height="32" /></a>
-  <br>
-  <a href="https://dsc.gg/metrolist"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" height="32" /></a>
-  <a href="https://t.me/metrolistapp"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram" height="32" /></a>
-</div>
+RuMusic is a rebranded build of the open-source [Metrolist](https://github.com/MetrolistGroup/Metrolist) (GPL-3.0). It is sideloaded and never published. Metrolist's original README is at [docs/METROLIST-README.md](docs/METROLIST-README.md).
 
-<br>
+**Contents:** [Phone](#1-phone-where-everything-is) · [Make RuMusic the default](#2-make-rumusic-the-default-music-app) · [Android Auto](#3-android-auto) · [Desktop](#4-desktop-windows) · [Build & install](#5-build-and-install) · [When playback breaks](#6-when-youtube-breaks-playback)
 
-> [!WARNING]
-> <details>
->   <summary>The use of Metrolist to access YouTube Music may violate YouTube's Terms of Service.</summary>
->   <p>You use Metrolist at your own risk. You are solely responsible for any consequences. Metrolist's contributors are not liable for damages, claims or actions against your account. We have received no reports of bans or restrictions for using Metrolist, but that does not guarantee your account's safety.</p>
-> </details>
->
-> YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
+---
 
-<div align="center">
+## 1. Phone: where everything is
 
-<h1><a id="screenshots"></a>Android screenshots</h1>
+The bottom bar has three tabs: **Home**, **Search** and **Library**. The mini player sits above it on every screen. Tap it to open the full player.
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-1.png" alt="Android - Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-2.png" alt="Android - Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-3.png" alt="Android - Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-4.png" alt="Android - Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-5.png" alt="Android - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Lyrics screen" width="30%" />
+| Home | Search | Player |
+|:---:|:---:|:---:|
+| <img src="docs/rumusic/phone-home.jpg" width="240"> | <img src="docs/rumusic/phone-search.jpg" width="240"> | <img src="docs/rumusic/phone-player.jpg" width="240"> |
+| Mood chips, **Speed dial** (your most-played), recommendations. 🕘 top right = history. | Type a song or artist. **🎤** in the search bar searches by voice inside the app. Recent searches are listed below. | 🎧 / ▶ at the top switch **audio ↔ video**. Cast is top right. Bottom row: **queue**, **sleep timer** (moon), **shuffle**, **lyrics**, **repeat**, **⋮ more** (add to playlist, download, and so on). |
 
-</div>
+| Library | Account menu (tap your avatar) | Settings |
+|:---:|:---:|:---:|
+| <img src="docs/rumusic/phone-library.jpg" width="240"> | <img src="docs/rumusic/phone-account-menu.jpg" width="240"> | <img src="docs/rumusic/phone-settings.jpg" width="240"> |
+| Chips: **Playlists**, Artists, Albums, Podcasts. Liked, Downloaded, My top 100, Cached and Uploaded come first, then your YouTube Music playlists. **Pull down to re-sync** if a playlist is missing. | Shows the signed-in account (**Photo Singh**, the one that owns the playlists). ⇥ = sign out or switch account. Also Statistics, Integrations (Last.fm, Discord…) and **Settings**. | **Appearance** (theme), **Content** (language, country), **Player and audio** (audio quality, queue, skip silence…), **Lyrics**, **Privacy**, **Storage & data** (downloads, cache). |
 
-<div align="center">
+### Background and lock screen
+- Playback keeps going with the screen off. Controls show on the **lock screen**, in the **notification shade** and on **Bluetooth / headphone buttons**. Unplugging headphones pauses.
+- If the phone ever stops playback in the background: **Phone Settings → Apps → RuMusic → Battery → Unrestricted**.
 
-<h1><a id="screenshots"></a>Desktop screenshots</h1>
+### Voice
+- Say **"Hey Google, play *song name* on RuMusic"**. The words "on RuMusic" matter: without them Google picks its own default music service.
+- To test from the PC: `adb shell am start -a android.media.action.MEDIA_PLAY_FROM_SEARCH --es query "kesariya" com.rumusic.app`
 
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-2.png" alt="Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-3.png" alt="Player screen" width="30%" />
+---
 
-</div>
+## 2. Make RuMusic the default music app
 
-<div align="center">
+Android has no "default music player" setting. Whichever app **played last** owns the play button: Bluetooth, headphones, the lock screen and Android Auto. To keep RuMusic as the default:
 
-<h1><a id="screenshots"></a>iOS screenshots</h1>
+1. **Remove YouTube Music from the phone** (done on 2026-12-14):
+   **Phone Settings → Apps → YouTube Music → Uninstall → OK.**
+   Over adb, `adb shell am start -a android.intent.action.DELETE -d package:com.google.android.apps.youtube.music` opens the same confirmation.
+   *(Not to be confused with the **YouTube** app, which is a different app.)*
+2. **Play one song in RuMusic.** From then on, Bluetooth, headphone and car play buttons resume RuMusic.
+3. **Voice:** always end with **"…on RuMusic"**. Google's own *default music service* list (Google app → Settings → Google Assistant / Gemini → **Music**) shows only Google's partner services. A sideloaded app like RuMusic usually isn't listed. If it is on your phone, pick it there, and then "play X" works without "on RuMusic".
+4. **Android Auto:** hide the other music apps so the car only offers RuMusic. See [step 3.4](#34-make-rumusic-the-only-music-app-in-the-car).
+5. **Other players on this phone** (Samsung Music, YMusic V4) can take over the play button too. Untick them in Android Auto, or uninstall them the same way as step 1 if you no longer use them.
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-1.png" alt="iOS - Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-2.png" alt="iOS - Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-3.png" alt="iOS - Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-4.png" alt="iOS - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-5.png" alt="iOS - Artist screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-6.png" alt="iOS - Account menu" width="30%" />
+---
 
-</div>
+## 3. Android Auto
 
-<div align="center">
-<h1>Features</h1>
-</div>
+RuMusic is sideloaded, so Android Auto hides it until **Unknown sources** is on. This is a one-time setup, already done on this phone.
 
-- YouTube Music playback with or without signing in
-- Android 7+, iOS 15+, Windows 10+, macOS 15+ and Linux support
-- Material 3 Expressive design
-- Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
-- No ads
-- Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
-- Backup and playlist imports from 30+ clients and 6 services
-- Music recognition through Shazam
-- Lyrics with translation and romanization
-- Translations in over 15 languages
-- Video playback (Android and desktop)
-- Content filters for AI-generated content, explicit-only playback and SFW-only playback
-- Canvas from Apple Music, Spotify and YouTube Music
-- Player, thumbnail, miniplayer and background styles
-- Custom fonts and app icons
+### 3.1 Turn on Android Auto developer mode
+**Phone Settings → Connected devices → Android Auto.** Scroll to the very bottom and **tap "Version" about 10 times**, then confirm **OK**.
 
-> [!TIP]
-> <p>See the <a href="https://metrolist.cc/#faq">FAQ</a> for common questions.</p>
+| Android Auto settings | Tap "Version" ×10 | Confirm |
+|:---:|:---:|:---:|
+| <img src="docs/rumusic/aa-1-settings.jpg" width="240"> | <img src="docs/rumusic/aa-2-version.jpg" width="240"> | <img src="docs/rumusic/aa-3-allow-dev.jpg" width="240"> |
 
-<br>
+### 3.2 Allow RuMusic (Unknown sources)
+**⋮ (top right) → Developer settings → tick "Unknown sources".**
 
-<div align="center">
+| ⋮ menu | Developer settings |
+|:---:|:---:|
+| <img src="docs/rumusic/aa-4-menu.jpg" width="240"> | <img src="docs/rumusic/aa-5-unknown-sources.jpg" width="240"> |
 
-<h1><a id="download-now"></a>Download now</h1>
+### 3.3 In the car
+RuMusic appears in the car's app dock (♪ icon). The left card shows what's playing, with play, previous and next. Opening RuMusic shows **Home** and **🔍 search**. You can also say *"Hey Google, play … on RuMusic"* with the car's mic button.
 
-<p>Setup guides: <a href="docs/install/android.md">Android</a> · <a href="docs/install/ios.md">iOS</a> · <a href="docs/install/windows.md">Windows</a> · <a href="docs/install/macos.md">macOS</a> · <a href="docs/install/linux.md">Linux</a></p>
+| Now-playing card | RuMusic in the car |
+|:---:|:---:|
+| <img src="docs/rumusic/car-media-card.jpg" width="380"> | <img src="docs/rumusic/car-rumusic.jpg" width="380"> |
 
-<h3>Android</h3>
-<p><sub>Android 7+ · updates itself from inside the app</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.apk"><img alt="Download the stable Android APK" src="assets/badges/platform/android-stable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/download/nightly/Metrolist.apk"><img alt="Download the nightly Android APK" src="assets/badges/platform/android-nightly.svg"></a>
-</p>
-<p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MetrolistGroup/Metrolist/"><img alt="Add Metrolist to Obtainium" src="assets/badges/platform/store-obtainium.svg"></a>
-  <a href="https://apt.izzysoft.de/fdroid/index/apk/com.metrolist.music"><img alt="Get Metrolist from IzzyOnDroid" src="assets/badges/platform/store-izzyondroid.svg"></a>
-  <a href="https://www.openapk.net/metrolist/com.metrolist.music/"><img alt="Get Metrolist on OpenAPK" src="assets/badges/platform/store-openapk.svg"></a>
-</p>
+### 3.4 Make RuMusic the only music app in the car
+**Android Auto settings → Customize launcher**: keep **RuMusic ✓** and untick the music apps you don't want (Samsung Music, YMusic V4, YouTube). You can drag RuMusic up to the top. Also keep **Start music automatically** on (Android Auto settings → Startup), so the car resumes RuMusic when it connects.
 
-<h3>iOS</h3>
-<p><sub>iPhone and iPad · iOS 15+ · sideload with AltStore, SideStore, TrollStore or Sideloadly</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.ipa"><img alt="Download the iOS IPA" src="assets/badges/platform/ios-ipa.svg"></a>
-</p>
-<p><sub>For updates, add the <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/metrolist-altstore.json">AltStore and SideStore source</a></sub></p>
+<img src="docs/rumusic/aa-6-customize-launcher.jpg" width="240">
 
-<h3>Windows</h3>
-<p><sub>Windows 10+</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Windows x64 installer" src="assets/badges/platform/windows-installer.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist-Desktop-windows.zip"><img alt="Download the portable Windows x64 ZIP" src="assets/badges/platform/windows-portable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the portable Windows ARM64 ZIP" src="assets/badges/platform/windows-arm64.svg"></a>
-</p>
-<p><b>Scoop</b></p>
+### 3.5 Test without a car (Desktop Head Unit)
+1. Install it once: `sdkmanager "extras;google;auto"`.
+2. On the phone: Android Auto → **⋮ → Start head unit server**.
+3. On the PC:
+   ```
+   adb forward tcp:5277 tcp:5277
+   %LOCALAPPDATA%\Android\Sdk\extras\google\auto\desktop-head-unit.exe
+   ```
+4. Accept the "Welcome to Android Auto" screen on the phone the first time.
+5. When done: Android Auto → ⋮ → **Quit developer mode** (optional).
 
-```powershell
-scoop bucket add metrolist https://github.com/MetrolistGroup/scoop-bucket
-scoop install metrolist/metrolist
+---
+
+## 4. Desktop (Windows)
+
+<img src="docs/rumusic/desktop-home.jpg" width="640">
+
+- **Left rail:** Home, Library, History, Statistics, Together (listen together). **Top:** search (**Ctrl+K**) and the account avatar.
+- **Bottom bar:** seek bar, like, play/pause, previous/next, queue, lyrics, shuffle, repeat and volume.
+- Keeps playing when minimised. The tray icon keeps it running. Keyboard **media keys** and the Windows media overlay work.
+- App folder: `desktopApp\build\compose\binaries\main-release\app\RuMusic\RuMusic.exe`. Pin it to the taskbar or Start menu.
+
+---
+
+## 5. Build and install
+
+### Prerequisites (Windows, one time)
+- Android SDK: `sdkmanager "platforms;android-37.2" "ndk;30.0.16248370" "cmake;4.1.2"` (NDK and CMake are for the Opus decoder).
+- `local.properties`, which is untracked: `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`
+- Any JDK can launch Gradle. Gradle downloads Temurin 25.0.5.1 itself.
+- After cloning: `git submodule update --init --recursive`
+
+### Android APK
+The foss flavor has only a release variant, so it must be signed. The personal keystore and its passwords are in `%USERPROFILE%\.rumusic\` (`rumusic.jks`, `signing.env`). **Back both up.** An APK signed with a different key can't update the installed RuMusic without an uninstall, and an uninstall wipes your library.
+```bash
+# Git Bash
+set -a; . ~/.rumusic/signing.env; set +a
+./gradlew :androidApp:assembleFossRelease
+adb install -r androidApp/build/outputs/apk/foss/release/androidApp-foss-release.apk
 ```
 
-<h3>macOS</h3>
-<p><sub>macOS 15+ · unsigned, so you need to trust it on first launch</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Apple silicon" src="assets/badges/platform/macos-apple-silicon.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Intel" src="assets/badges/platform/macos-intel.svg"></a>
-</p>
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
+### Desktop
+```
+gradlew :desktopApp:run                          # run from source
+gradlew :desktopApp:createReleaseDistributable   # portable app folder (see section 4)
 ```
 
-<h3>Linux</h3>
-<p><sub>glibc · x86_64 and ARM64</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Linux AppImage" src="assets/badges/platform/linux-appimage.svg"></a>
-</p>
-<p><b>Flatpak</b> <sub>from <a href="https://flatpark.org/apps/com.metrolist.desktop/">flatpark</a></sub></p>
+### What differs from upstream Metrolist
+**`scripts/rumusic-rebrand.sh`** makes every code change (it's safe to run more than once):
+- Android `applicationId` is `com.rumusic.app`, so it installs next to Metrolist. Kotlin packages are unchanged.
+- The whole word "Metrolist" becomes "RuMusic" in all `composeResources/values*/strings.xml`. The licence line `MetrolistGroup` is kept.
+- Desktop: window title, `RuMusic.exe` and the Windows packaging task names. The Linux AppImage scripts still say Metrolist.
+- RuMusic builds the **foss** flavor: no Sentry crash reporting and no in-app updater (that would offer Metrolist APKs).
 
-```sh
-flatpak install https://dl.flatpark.org/com.metrolist.desktop.flatpakref
+---
+
+## 6. When YouTube breaks playback
+YouTube changes its site every few months, and the fix lands upstream in Metrolist. Merge it in:
+```bash
+git fetch upstream
+git merge upstream/main      # conflict in a rebranded file → git checkout --theirs <file>; in README.md → git checkout --ours README.md
+bash scripts/rumusic-rebrand.sh
+git commit -am "chore: merge upstream and re-apply rebrand"
 ```
-
-<p><b>Arch Linux</b> <sub>community <a href="https://aur.archlinux.org/packages/metrolist-desktop-bin">AUR package</a>, x86_64 only</sub></p>
-
-```sh
-yay -S metrolist-desktop-bin
-```
-
-<p><b>Nix</b></p>
-
-```sh
-nix profile install github:MetrolistGroup/Metrolist
-```
-
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
-```
-
-</div>
-
-<br>
-
-<div align="center">
-
-<h1><a id="support-the-project"></a>Support the project</h1>
-
-Metrolist is free and open-source. Donations support its development.
-
-<p>
-  <a href="https://github.com/sponsors/nyxiereal">
-    <img src="https://img.shields.io/badge/Sponsor-nyxiereal-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor nyxiereal" />
-  </a>
-  <a href="https://www.buymeacoffee.com/mostafaalagamy">
-    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-mostafaalagamy-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" />
-  </a>
-  <a href="https://github.com/sponsors/l6t9">
-    <img src="https://img.shields.io/badge/Sponsor-l6t9-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor l6t9" />
-  </a>
-  <a href="https://github.com/sponsors/adrielggmotion">
-    <img src="https://img.shields.io/badge/Sponsor-adrielggmotion-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor adrielggmotion" />
-  </a>
-</p>
-
-<details>
-  <summary>Donate Monero to Mo Agamy</summary>
-  <p>
-    <img src="assets/XMR.png" alt="Monero QR code" width="150" />
-  </p>
-
-44XjSELSWcgJTZiCKzjpCQWyXhokrH9RqH3rpp35FkSKi57T25hniHWHQNhLeXyFn3DDYqufmfRB1iEtENerZpJc7xJCcqt
-
-</details>
-</div>
-
-<br>
-
-<div align="center">
-
-<h1>Special thanks</h1>
-
-Metrolist uses these projects and services.
-
-<table>
-  <thead>
-    <tr>
-      <th align="center">Project</th>
-      <th align="center">Contribution</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="https://github.com/aleksey-saenko/MusicRecognizer">MusicRecognizer</a></td>
-      <td>Music recognition through the Shazam API</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://github.com/MetrolistGroup/innertubex">InnerTubeX</a></td>
-      <td>YouTube streaming engine, developed with help from <a href="https://github.com/ZemerTeam/">ZemerTeam</a></td>
-    </tr>
-    <tr>
-      <td align="center">Lyprio</td>
-      <td>Lyrics provider</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://github.com/MetrolistGroup/metroserver">metroserver</a></td>
-      <td>Listen Together real-time synchronization backend</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://www.blacksmith.sh">Blacksmith</a></td>
-      <td>GitHub Actions runners for CI</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://app.greptile.com/signup?ref=MTM4MzkwOjA5NzYwNWQ3LTcxMjEtNDFhZS04MzRkLTExOTNiNGYzYWRkYQ==">Greptile</a></td>
-      <td>AI code review on pull requests</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-
-<br>
-
-<div align="center">
-
-<h1><a id="translations"></a>Translations</h1>
-
-[![Translation status](https://img.shields.io/weblate/progress/metrolist?style=for-the-badge&labelColor=0d1117)](https://hosted.weblate.org/engage/metrolist/)
-
-<p>We use Weblate to translate Metrolist. <a href="https://hosted.weblate.org/projects/Metrolist/">Contribute a translation</a>.</p>
-
-<a href="https://hosted.weblate.org/projects/Metrolist/">
-  <img src="https://hosted.weblate.org/widget/Metrolist/horizontal-auto.svg" alt="Translation status" />
-</a>
-</div>
-
-<br>
-
-<div align="center">
-<h1>Contributors</h1>
-<p>To contribute code, start with the <a href="docs/README.md">developer docs</a>.</p>
-<a href="https://github.com/MetrolistGroup/Metrolist/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=MetrolistGroup/Metrolist" alt="Contributors" />
-</a>
-</div>
-
-<br>
-
-> [!WARNING]
-> <h2>Legal disclaimer</h2>
-> <p>This project is not affiliated with, funded, authorized or endorsed by YouTube, Google LLC, MetroList MLS, or their affiliates and subsidiaries.</p>
->
-> <p>All trademarks, service marks, and intellectual property rights referenced in this project belong to their respective owners.</p>
-
-<br/>
-
-<div align="center">
-
-**Developed by [the Metrolist development team](https://github.com/MetrolistGroup)**
-
-**This project stands with Palestine 🇵🇸**
-
-</div>
+Then rebuild and reinstall (section 5).

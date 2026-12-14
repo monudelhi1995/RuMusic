@@ -1,6 +1,6 @@
 # Original spec (reference only)
 
-> **Status (2026-12-14):** RuMusic is a rebranded fork of Metrolist, not a from-scratch build. Metrolist already covers most of this spec on Android and desktop: search, background and lock-screen playback, voice play-from-search, Android Auto, downloads, local files, playlists, queue, history and the equalizer. See `RUMUSIC.md`. Treat this file as a wishlist. Only the goals below matter.
+> **Status (2026-12-14):** RuMusic is a rebranded fork of Metrolist, not a from-scratch build. Metrolist already covers most of this spec on Android and desktop: search, background and lock-screen playback, voice play-from-search, Android Auto, downloads, local files, playlists, queue, history and the equalizer. See `README.md`. Treat this file as a wishlist. Only the goals below matter.
 
 ## Owner's goals
 - Personal use only, sideloaded, never on the Play Store. No ads, analytics or billing.
