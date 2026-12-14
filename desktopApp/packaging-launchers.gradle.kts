@@ -353,12 +353,12 @@ fun registerWindowsPortableArchive(
                         "version" to manifestVersion,
                         "platform" to "windows",
                         "architecture" to "x86_64",
-                        "launcher" to "Metrolist.exe",
+                        "launcher" to "RuMusic.exe",
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
             }
         }
-    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/RuMusic")
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
@@ -387,7 +387,7 @@ fun registerWindowsPortableArchive(
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile
-            if (!directory.isDirectory || !directory.resolve("Metrolist.exe").isFile) {
+            if (!directory.isDirectory || !directory.resolve("RuMusic.exe").isFile) {
                 throw GradleException("Windows application directory is incomplete at ${directory.absolutePath}")
             }
             val requiredLoginHelperResources =
@@ -416,7 +416,7 @@ registerWindowsPortableArchive(
     buildType = "Release",
     distributableTask = "createReleaseDistributable",
     appDirectory = "main-release",
-    archiveName = "Metrolist-Desktop-Windows.zip",
+    archiveName = "RuMusic-Desktop-Windows.zip",
 )
 
 registerWindowsPortableArchive(
@@ -424,5 +424,5 @@ registerWindowsPortableArchive(
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
-    archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+    archiveName = "RuMusic-Desktop-Windows-Debug.zip",
 )
