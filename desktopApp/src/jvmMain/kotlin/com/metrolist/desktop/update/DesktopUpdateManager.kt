@@ -38,7 +38,7 @@ import java.security.MessageDigest
 import kotlin.system.exitProcess
 
 object DesktopUpdateManager {
-    private const val API_BASE = "https://api.github.com/repos/monudelhi1995/RuMusic"
+    private const val API_BASE = "https://api.github.com/repos/monudelhi1995/RuMusic-releases"
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
     private const val MAX_MANAGER_BYTES = 512L * 1024 * 1024
 
@@ -261,7 +261,7 @@ data class GitHubDesktopRelease(
         get() = assets.singleOrNull { it.name == INSTALLER_NAME }
     val url: String get() =
         nightlyAsset?.takeIf { isNightly }?.downloadUrl
-            ?: "https://github.com/monudelhi1995/RuMusic/releases/tag/$tagName"
+            ?: "https://github.com/monudelhi1995/RuMusic-releases/releases/tag/$tagName"
 
     internal fun canInstall(registeredInstallation: Boolean): Boolean =
         registeredInstallation && !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
