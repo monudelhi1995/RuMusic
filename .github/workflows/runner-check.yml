@@ -5,11 +5,23 @@ on:
     branches: [ios-build]
     paths: [.github/workflows/runner-check.yml]
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  macos_15_intel:
+    runs-on: macos-15-intel
     steps:
-      - run: echo linux ok
-  mac:
-    runs-on: macos-latest
+      - run: echo ok
+  macos_13:
+    runs-on: macos-13
     steps:
-      - run: echo mac ok
+      - run: echo ok
+  macos_14:
+    runs-on: macos-14
+    steps:
+      - run: echo ok
+  macos_15:
+    runs-on: macos-15
+    steps:
+      - run: echo ok
+  macos_26:
+    runs-on: macos-26
+    steps:
+      - run: echo ok
