@@ -15,6 +15,7 @@ import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.desktop.update.desktopUpdateCheckIsDue
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.WaylandScale
+import com.metrolist.shared.analytics.UsagePing
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.discord.DiscordRpcManager
@@ -65,6 +66,7 @@ object AppState {
         // Every 15 minutes offers new releases quickly while staying far below GitHub's unauthenticated rate limit (60/h).
         scope.launch {
             while (true) {
+                UsagePing.sendIfDue("desktop") // no-op after the first success each day
                 delay(15.minutes)
                 if (Settings.shared.checkForUpdates) checkForUpdates(notify = true)
             }

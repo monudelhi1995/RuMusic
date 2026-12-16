@@ -249,6 +249,7 @@ import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
 import com.metrolist.android.widget.PlaylistWidgetReceiver
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.analytics.UsagePing
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.constants.MiniPlayerHeight
@@ -665,6 +666,7 @@ fun MetrolistApp(
             }
             // Every 15 minutes offers new releases quickly while staying far below GitHub's unauthenticated rate limit (60/h).
             while (true) {
+                UsagePing.sendIfDue("android") // no-op after the first success each day
                 delay(15.minutes)
                 if (!Settings.shared.checkForUpdates) continue
                 AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->

@@ -151,6 +151,15 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
                 }
             }
+            // iOS sends no usage ping (UsagePing lives in jvmSharedMain).
+            if (host.platform != SettingsPlatform.IOS) {
+                switch(
+                    id = "usageStats",
+                    title = stringResource(Res.string.usage_stats),
+                    description = stringResource(Res.string.usage_stats_desc),
+                    checked = settings.usageStatsEnabled,
+                ) { settings.usageStatsEnabled = it }
+            }
             if (host.platform != SettingsPlatform.ANDROID) {
                 switch(
                     id = "diagnosticLogging",
