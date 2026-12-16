@@ -1,0 +1,15 @@
+name: Runner check
+# Temporary: checks whether GitHub-hosted runners pick up jobs for this repo. Delete after use.
+on:
+  push:
+    branches: [ios-build]
+    paths: [.github/workflows/runner-check.yml]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo linux ok
+  mac:
+    runs-on: macos-latest
+    steps:
+      - run: echo mac ok
