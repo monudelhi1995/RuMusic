@@ -183,7 +183,7 @@ object DesktopUpdateManager {
                 .url(url)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2026-03-10")
-                .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
+                .header("User-Agent", "RuMusic-Desktop/${BuildConfig.APP_VERSION}")
                 .build()
         return client.newCall(request).execute().use { response ->
             check(response.isSuccessful) { "GitHub returned ${response.code}" }
@@ -200,7 +200,7 @@ object DesktopUpdateManager {
             Request
                 .Builder()
                 .url(asset.downloadUrl)
-                .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
+                .header("User-Agent", "RuMusic-Desktop/${BuildConfig.APP_VERSION}")
                 .build()
         val call = client.newCall(request)
         activeDownload = call

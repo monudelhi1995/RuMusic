@@ -1,6 +1,7 @@
 @echo off
-rem Releases everything: builds + pushes the signed APK, builds the Windows installer, then publishes
-rem GitHub Release v<appVersion> with RuMusic.apk, RuMusic-Setup.exe and RuMusic-source.zip in the PUBLIC repo
+rem Releases everything: builds + pushes the signed APK, builds the iPhone app (on GitHub's Macs, ~20-40 min),
+rem the Android TV APK and the Windows installer, then publishes GitHub Release v<appVersion> with RuMusic.apk,
+rem RuMusic-TV.apk, RuMusic.ipa, RuMusic-Setup.exe and RuMusic-source.zip in the PUBLIC repo
 rem monudelhi1995/RuMusic-releases. The code repo (monudelhi1995/RuMusic) can stay private: installed apps
 rem check RuMusic-releases for updates, and the website https://monudelhi1995.github.io/RuMusic-releases/
 rem links to its latest release.
@@ -8,7 +9,7 @@ rem Needs: gh CLI logged in once (gh auth login). Run: scripts\Release\release-a
 setlocal
 rem Public repo that holds the releases and the website. gh would otherwise default to the upstream remote.
 set "GH_REPO=monudelhi1995/RuMusic-releases"
-rem Tells release-installer.bat to only build; the installer is uploaded below with the other files.
+rem Tells release-ios/tv/installer.bat to only build; their files are uploaded below with the others.
 set "RELEASE_ALL=1"
 cd /d "%~dp0..\.."
 
@@ -21,6 +22,9 @@ git commit -m "chore(release): RuMusic %newversion%" -- gradle.properties || (ec
 echo Releasing RuMusic %newversion% (was %oldversion%)
 
 call "%~dp0release-apk.bat" || (echo APK release failed. & exit /b 1)
+rem After release-apk.bat: it pushes the version commit to main, which the iOS build compiles.
+call "%~dp0release-ios.bat" || (echo iOS release failed. & exit /b 1)
+call "%~dp0release-tv.bat" || (echo TV release failed. & exit /b 1)
 call "%~dp0release-installer.bat" || (echo Installer release failed. & exit /b 1)
 
 cd /d "%~dp0..\.."
@@ -33,7 +37,7 @@ rem GPL-3.0: the source code goes with every release, because the code repo may 
 rem The apk folder only holds built APKs, so it is left out.
 git archive --format=zip -o dist\RuMusic-source.zip --prefix=RuMusic-%version%/ HEAD -- . ":(exclude)apk" || (echo Making the source zip failed. & exit /b 1)
 
-gh release view %TAG% >nul 2>&1 || gh release create %TAG% --target main --title "RuMusic %version%" --notes "RuMusic %version%: Android APK, Windows installer and source code." || (echo Creating release %TAG% failed. & exit /b 1)
-gh release upload %TAG% apk\RuMusic.apk dist\RuMusic-Setup.exe dist\RuMusic-source.zip --clobber || (echo Uploading assets failed. & exit /b 1)
+gh release view %TAG% >nul 2>&1 || gh release create %TAG% --target main --title "RuMusic %version%" --notes "RuMusic %version%: Android APK, Android TV APK, iPhone app (unsigned IPA, install with AltStore or Sideloadly), Windows installer and source code." || (echo Creating release %TAG% failed. & exit /b 1)
+gh release upload %TAG% apk\RuMusic.apk dist\RuMusic-TV.apk dist\RuMusic.ipa dist\RuMusic-Setup.exe dist\RuMusic-source.zip --clobber || (echo Uploading assets failed. & exit /b 1)
 echo Released: https://github.com/%GH_REPO%/releases/tag/%TAG%
 echo Website:  https://monudelhi1995.github.io/RuMusic-releases/

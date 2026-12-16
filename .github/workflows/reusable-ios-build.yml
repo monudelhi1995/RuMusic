@@ -26,7 +26,7 @@ on:
       artifact-name:
         description: Workflow artifact name
         required: false
-        default: Metrolist-iOS-IPA
+        default: RuMusic-iOS-IPA
         type: string
       build-ipa:
         description: Build the IPA for releases and nightlies
