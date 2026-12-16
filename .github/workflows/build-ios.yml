@@ -16,6 +16,8 @@ jobs:
       contents: read
     with:
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
+      # Simulator tests run on Blacksmith runners, which this fork lacks.
+      run-verification: false
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
