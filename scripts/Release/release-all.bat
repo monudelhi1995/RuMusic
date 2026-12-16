@@ -23,7 +23,9 @@ echo Releasing RuMusic %newversion% (was %oldversion%)
 
 call "%~dp0release-apk.bat" || (echo APK release failed. & exit /b 1)
 rem After release-apk.bat: it pushes the version commit to main, which the iOS build compiles.
-call "%~dp0release-ios.bat" || (echo iOS release failed. & exit /b 1)
+rem The iPhone build can fail on GitHub's Macs; then the release goes out without it (add it later with release-ios.bat).
+set "IPA=dist\RuMusic.ipa"
+call "%~dp0release-ios.bat" || (echo iOS build failed: releasing without the iPhone app. & set "IPA=")
 call "%~dp0release-tv.bat" || (echo TV release failed. & exit /b 1)
 call "%~dp0release-installer.bat" || (echo Installer release failed. & exit /b 1)
 
@@ -38,6 +40,6 @@ rem The apk folder only holds built APKs, so it is left out.
 git archive --format=zip -o dist\RuMusic-source.zip --prefix=RuMusic-%version%/ HEAD -- . ":(exclude)apk" || (echo Making the source zip failed. & exit /b 1)
 
 gh release view %TAG% >nul 2>&1 || gh release create %TAG% --target main --title "RuMusic %version%" --notes "RuMusic %version%: Android APK, Android TV APK, iPhone app (unsigned IPA, install with AltStore or Sideloadly), Windows installer and source code." || (echo Creating release %TAG% failed. & exit /b 1)
-gh release upload %TAG% apk\RuMusic.apk dist\RuMusic-TV.apk dist\RuMusic.ipa dist\RuMusic-Setup.exe dist\RuMusic-source.zip --clobber || (echo Uploading assets failed. & exit /b 1)
+gh release upload %TAG% apk\RuMusic.apk dist\RuMusic-TV.apk %IPA% dist\RuMusic-Setup.exe dist\RuMusic-source.zip --clobber || (echo Uploading assets failed. & exit /b 1)
 echo Released: https://github.com/%GH_REPO%/releases/tag/%TAG%
 echo Website:  https://monudelhi1995.github.io/RuMusic-releases/

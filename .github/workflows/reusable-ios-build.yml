@@ -169,16 +169,19 @@ jobs:
     name: Package iOS IPA
     if: inputs.build-ipa || inputs.upload-artifact || inputs.staging-release-tag != ''
     # RuMusic fork has no Blacksmith runners; GitHub-hosted macOS is free for public repos.
-    # macos-15-intel: the free arm64 Macs have 7 GB RAM and the release framework link ran out of heap there;
-    # the Intel runner has 14 GB (and macos-latest jobs often sat in the queue and never started).
-    runs-on: macos-15-intel
+    # macos-26: macos-latest jobs often sat in the queue and never started, and Kotlin 2.5 has no Intel Mac host.
+    runs-on: macos-26
     timeout-minutes: 120
     env:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       GRADLE_OPTS: >-
-        -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=75.0 -XX:+UseParallelGC -Dkotlin.daemon.jvm.options=-XX:MaxRAMPercentage=75.0"
+        -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=25.0 -XX:+UseParallelGC -Dkotlin.daemon.jvm.options=-XX:MaxRAMPercentage=25.0"
       ORG_GRADLE_PROJECT_org.gradle.workers.max: "2"
+      # The free arm64 runner has 7 GB RAM; the release framework link ran out of a 4.2 GB in-daemon heap.
+      # Run Kotlin/Native in its own process with most of the RAM instead (macOS swap covers the overflow).
+      ORG_GRADLE_PROJECT_kotlin.native.disableCompilerDaemon: "true"
+      ORG_GRADLE_PROJECT_kotlin.native.jvmArgs: "--enable-native-access=ALL-UNNAMED -Xmx5g -XX:+UseParallelGC"
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
