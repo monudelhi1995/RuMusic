@@ -169,7 +169,8 @@ jobs:
     name: Package iOS IPA
     if: inputs.build-ipa || inputs.upload-artifact || inputs.staging-release-tag != ''
     # RuMusic fork has no Blacksmith runners; GitHub-hosted macOS is free for public repos.
-    runs-on: macos-latest
+    # macos-26, not macos-latest: in Dec 2026 macos-latest jobs often sat in the queue and never started.
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
