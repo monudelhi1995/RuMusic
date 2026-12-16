@@ -18,4 +18,11 @@ perl -pi -e 's/packageName = "Metrolist"/packageName = "RuMusic"/' desktopApp/bu
 perl -pi -e 's/"Metrolist\.cfg"/"RuMusic.cfg"/' desktopApp/packaging-integrity.gradle.kts
 perl -pi -e 's/"Metrolist\.exe"/"RuMusic.exe"/g; s/app\/Metrolist"\)\n/app\/RuMusic")\n/ if /appDirectory/; s/Metrolist-Desktop-Windows/RuMusic-Desktop-Windows/g' desktopApp/packaging-launchers.gradle.kts
 
+# iOS: same app id as Android, RuMusic on the home screen and in prompts, RuMusic.ipa. The Xcode target and Swift module
+# stay "Metrolist" (users never see them; renaming them would rename the module).
+perl -pi -e 's/com\.metrolist\.MetrolistApp/com.rumusic.app/g' iosApp/Configuration/Config.xcconfig iosApp/MetrolistWidget/MetrolistWidget.xcconfig scripts/build_ios.sh scripts/test_build_ios.py
+perl -pi -e 's#<string>Metrolist</string>#<string>RuMusic</string>#; s#<string>\$\(PRODUCT_NAME\)</string>#<string>RuMusic</string>#; s#<string>Metrolist uses#<string>RuMusic uses#' iosApp/Configuration/Info.plist iosApp/MetrolistWidget/Info.plist
+perl -pi -e 's#dist/Metrolist\.ipa#dist/RuMusic.ipa#g' scripts/build_ios.sh scripts/test_build_ios.py .github/workflows/reusable-ios-build.yml
+perl -pi -e 's#"\$dist_dir/Metrolist\.ipa"#"\$dist_dir/RuMusic.ipa"#g' scripts/build_ios.sh
+
 echo "RuMusic rebrand applied."
