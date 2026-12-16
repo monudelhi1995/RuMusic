@@ -13,7 +13,7 @@ set "CODE_REPO=monudelhi1995/RuMusic"
 cd /d "%~dp0..\.."
 
 set "runurl="
-for /f "delims=" %%u in ('gh workflow run build-ios.yml -R %CODE_REPO% --ref main ^| findstr /c:"/actions/runs/"') do set "runurl=%%u"
+for /f "delims=" %%u in ('gh workflow run build-ios.yml -R %CODE_REPO% --ref main 2^>^&1 ^| findstr /c:"/actions/runs/"') do set "runurl=%%u"
 if not defined runurl (echo Starting the iOS build failed. & exit /b 1)
 rem The run id is the last part of the run URL.
 for %%i in ("%runurl:/=" "%") do set "runid=%%~i"
