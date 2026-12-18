@@ -69,6 +69,7 @@ import com.metrolist.android.update.formatReleaseAge
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.crash_action_download
@@ -376,6 +377,7 @@ fun UpdatesScreen(
 
 private suspend fun shareInstalledApk(context: Context) {
     val shareTitle = getString(Res.string.updates_share_apk)
+    val apkName = "${getString(Res.string.app_name)}-${AppUpdateManager.currentVersion}.apk"
     val apkUri =
         withContext(Dispatchers.IO) {
             val sourceApk = File(context.applicationInfo.sourceDir)
@@ -384,9 +386,9 @@ private suspend fun shareInstalledApk(context: Context) {
             val now = System.currentTimeMillis()
             directory
                 .listFiles()
-                ?.filter { it.name.startsWith("metrolist-") && now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
+                ?.filter { now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
                 ?.forEach(File::delete)
-            val destination = File.createTempFile("metrolist-", ".apk", directory)
+            val destination = File(directory, apkName)
             try {
                 sourceApk.copyTo(destination, overwrite = true)
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", destination)
